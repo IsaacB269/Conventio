@@ -1,0 +1,66 @@
+{% extends 'security/base_auth.html.twig' %}
+
+{% block title %}Créer un compte{% endblock %}
+
+{% block auth_content %}
+    <div class="card overflow-hidden">
+        <div class="flag-stripe h-1 w-full" aria-hidden="true"></div>
+
+        <div class="card-body p-7 sm:p-8">
+            <h1 class="font-display text-3xl font-bold text-palm-950">Rejoignez Conventio</h1>
+            <p class="mt-1.5 text-sm text-sable-600">Créez votre compte pour déposer et signer vos conventions de stage.</p>
+
+            <form method="post" class="mt-6 space-y-5">
+                <div>
+                    <label class="form-label" for="registration_form_email">Adresse e-mail</label>
+                    <div>
+                        {{ form_widget(registrationForm.email, {
+                            attr: { class: 'form-control', placeholder: 'vous@exemple.fr' }
+                        }) }}
+                    </div>
+                    {{ form_errors(registrationForm.email) }}
+                </div>
+
+                <div>
+                    <label class="form-label" for="registration_form_plainPassword">Mot de passe</label>
+                    <div>
+                        {{ form_widget(registrationForm.plainPassword, {
+                            attr: { class: 'form-control', autocomplete: 'new-password', placeholder: 'Au moins 6 caractères' }
+                        }) }}
+                    </div>
+                    {{ form_errors(registrationForm.plainPassword) }}
+                    <p class="form-text">6 caractères minimum, 4 096 maximum.</p>
+                </div>
+
+                <div>
+                    <label class="flex items-start gap-3" for="registration_form_agreeTerms">
+                        <span>
+                            {{ form_widget(registrationForm.agreeTerms, { attr: { class: 'form-check-input mt-0.5' } }) }}
+                        </span>
+                        <span class="text-sm text-sable-600 leading-snug">
+                            J'accepte les conditions d'utilisation de la plateforme.
+                        </span>
+                    </label>
+                    {{ form_errors(registrationForm.agreeTerms) }}
+                </div>
+
+                {{ form_errors(registrationForm) }}
+                {{ form_rest(registrationForm) }}
+
+                <button type="submit" class="btn-primary btn-lg w-full">
+                    Créer mon compte
+                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14m-6-6 6 6-6 6"/>
+                    </svg>
+                </button>
+            </form>
+
+            <p class="mt-6 text-center text-sm text-sable-600">
+                Vous avez déjà un compte ?
+                <a href="{{ path('app_login') }}" class="font-semibold text-palm-700 hover:text-palm-600 hover:underline">
+                    Connectez-vous
+                </a>
+            </p>
+        </div>
+    </div>
+{% endblock %}
