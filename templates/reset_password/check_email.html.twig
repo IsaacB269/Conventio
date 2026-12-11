@@ -1,0 +1,35 @@
+{% extends 'security/base_auth.html.twig' %}
+
+{% block title %}E-mail envoyé{% endblock %}
+
+{% block auth_content %}
+    <div class="card overflow-hidden">
+        <div class="flag-stripe h-1 w-full" aria-hidden="true"></div>
+
+        <div class="card-body p-7 sm:p-8 text-center">
+            <span class="mx-auto grid place-items-center size-14 rounded-full bg-palm-100 text-palm-700 ring-4 ring-palm-50">
+                <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>
+                </svg>
+            </span>
+
+            <h1 class="mt-5 font-display text-3xl font-bold text-palm-950">Vérifiez votre boîte mail</h1>
+
+            <div class="mt-4 space-y-3 text-sm text-sable-600 leading-relaxed">
+                <p>
+                    Si un compte existe pour cette adresse, un e-mail contenant un lien de réinitialisation
+                    vient d'être envoyé. Ce lien expirera dans
+                    {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.
+                </p>
+                <p>
+                    Vous n'avez rien reçu ? Vérifiez vos courriers indésirables ou
+                    <a href="{{ path('app_forgot_password_request') }}" class="font-semibold text-lagon-700 hover:text-lagon-600 hover:underline">réessayez</a>.
+                </p>
+            </div>
+
+            <a href="{{ path('app_login') }}" class="btn-outil btn-lg mt-6">
+                ← Retour à la connexion
+            </a>
+        </div>
+    </div>
+{% endblock %}

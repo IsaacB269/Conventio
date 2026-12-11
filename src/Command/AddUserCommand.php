@@ -2,6 +2,7 @@
 
 namespace App\Command;
 
+use App\Entity\Student;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -58,7 +59,7 @@ class AddUserCommand extends Command
 
         if ($password && strlen($password) >= 6) {
             $io->note(sprintf('With password: %s', $password));
-            $user = new User();
+            $user = new Student(); // User est abstraite (héritage JOINED) : on crée un étudiant par défaut
             $violations = $this->validator->validate($email, [
                 new Email(),
             ]);

@@ -3,18 +3,28 @@
 namespace App\Entity;
 
 use App\Repository\UserRepository;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use Scheb\TwoFactorBundle\Model\Google\TwoFactorInterface;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
+/**
+ * Classe mère de tous les utilisateurs (héritage JOINED).
+ *
+ * Table user : champs communs (email, name, password, roles, ...).
+ * Tables filles : student (personal_email, level_id), professor (aucun champ propre).
+ *
+ * @see Student
+ * @see Professor
+ */
 #[ORM\Entity(repositoryClass: UserRepository::class)]
+#[ORM\InheritanceType('JOINED')]
+#[ORM\DiscriminatorColumn(name: 'discr', type: 'string', length: 20)]
+#[ORM\DiscriminatorMap(['student' => Student::class, 'professor' => Professor::class])]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
+#[ORM\Table(name: 'user')]
 #[UniqueEntity(fields: ['email'], message: 'There is already an account with this email')]
-class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFactorInterface
+abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -36,29 +46,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     #[ORM\Column]
     private ?string $password = null;
 
-    #[ORM\Column(type: 'string', nullable: true)]
-    private ?string $googleAuthenticatorSecret = null;
+    /**
+     * Nom de l'utilisateur (user story US5 : champ « Nom »).
+     */
+    #[ORM\Column(length: 100)]
+    private ?string $name = null;
 
     #[ORM\Column]
     private bool $isVerified = false;
-
-    /**
-     * @var Collection<int, Contrat>
-     */
-    #[ORM\OneToMany(targetEntity: Contrat::class, mappedBy: 'user')]
-    private Collection $contrats;
-
-    /**
-     * @var Collection<int, ContratDates>
-     */
-    #[ORM\OneToMany(targetEntity: ContratDates::class, mappedBy: 'user')]
-    private Collection $contratDates;
-
-    public function __construct()
-    {
-        $this->contrats = new ArrayCollection();
-        $this->contratDates = new ArrayCollection();
-    }
 
     public function getId(): ?int
     {
@@ -82,6 +77,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
         return (string) $this->email;
     }
 
+    /**
+     * @return list<string>
+     */
     public function getRoles(): array
     {
         $roles = $this->roles;
@@ -90,6 +88,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
         return array_unique($roles);
     }
 
+    /**
+     * @param list<string> $roles
+     */
     public function setRoles(array $roles): static
     {
         $this->roles = $roles;
@@ -109,6 +110,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
         return $this;
     }
 
+    public function getName(): ?string
+    {
+        return $this->name;
+    }
+
+    public function setName(string $name): static
+    {
+        $this->name = $name;
+
+        return $this;
+    }
+
     public function __serialize(): array
     {
         $data = (array) $this;
@@ -122,26 +135,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     {
     }
 
-    public function isGoogleAuthenticatorEnabled(): bool
-    {
-        return null !== $this->googleAuthenticatorSecret;
-    }
-
-    public function getGoogleAuthenticatorUsername(): ?string
-    {
-        return $this->email;
-    }
-
-    public function getGoogleAuthenticatorSecret(): ?string
-    {
-        return $this->googleAuthenticatorSecret;
-    }
-
-    public function setGoogleAuthenticatorSecret(?string $googleAuthenticatorSecret): void
-    {
-        $this->googleAuthenticatorSecret = $googleAuthenticatorSecret;
-    }
-
     public function isVerified(): bool
     {
         return $this->isVerified;
@@ -153,67 +146,4 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
 
         return $this;
     }
-
-    /**
-     * @return Collection<int, Contrat>
-     */
-    public function getContrats(): Collection
-    {
-        return $this->contrats;
-    }
-
-    public function addContrat(Contrat $contrat): static
-    {
-        if (!$this->contrats->contains($contrat)) {
-            $this->contrats->add($contrat);
-            $contrat->setUser($this);
-        }
-
-        return $this;
-    }
-
-    public function removeContrat(Contrat $contrat): static
-    {
-        if ($this->contrats->removeElement($contrat)) {
-            // set the owning side to null (unless already changed)
-            if ($contrat->getUser() === $this) {
-                $contrat->setUser(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, ContratDates>
-     */
-    public function getContratDates(): Collection
-    {
-        return $this->contratDates;
-    }
-
-    public function addContratDate(ContratDates $contratDate): static
-    {
-        if (!$this->contratDates->contains($contratDate)) {
-            $this->contratDates->add($contratDate);
-            $contratDate->setUser($this);
-        }
-
-        return $this;
-    }
-
-    public function removeContratDate(ContratDates $contratDate): static
-    {
-        if ($this->contratDates->removeElement($contratDate)) {
-            // set the owning side to null (unless already changed)
-            if ($contratDate->getUser() === $this) {
-                $contratDate->setUser(null);
-            }
-        }
-
-        return $this;
-    }
-
-
-
 }
