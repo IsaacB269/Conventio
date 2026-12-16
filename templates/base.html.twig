@@ -56,6 +56,9 @@
                 <a class="nav-link {{ currentRoute starts with 'test_yroutrust' ? 'active' }}" href="{{ path('test_yroutrust_index') }}">
                     Signatures
                 </a>
+                <a class="nav-link {{ currentRoute starts with 'app_pdf' ? 'active' }}" href="{{ path('app_pdf_office') }}">
+                    PDF
+                </a>
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
@@ -66,12 +69,6 @@
                         </span>
                         <span class="text-sm text-sable-200">{{ app.user.userIdentifier }}</span>
                     </div>
-                    <a href="{{ path('app_enable2fa') }}" class="nav-link">
-                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                        </svg>
-                        2FA
-                    </a>
                     <a href="{{ path('app_logout') }}" class="btn-sm btn bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20 focus-visible:ring-soleil-400">
                         Déconnexion
                     </a>
