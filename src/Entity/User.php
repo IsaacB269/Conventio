@@ -8,21 +8,11 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
-/**
- * Classe mère de tous les utilisateurs (héritage JOINED).
- *
- * Table user : champs communs (email, name, password, roles, ...).
- * Tables filles : student (personal_email, level_id), professor (aucun champ propre).
- *
- * @see Student
- * @see Professor
- */
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\InheritanceType('JOINED')]
-#[ORM\DiscriminatorColumn(name: 'discr', type: 'string', length: 20)]
+#[ORM\DiscriminatorColumn(name: 'discr')]
 #[ORM\DiscriminatorMap(['student' => Student::class, 'professor' => Professor::class])]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
-#[ORM\Table(name: 'user')]
 #[UniqueEntity(fields: ['email'], message: 'There is already an account with this email')]
 abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
@@ -33,6 +23,12 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 180)]
     private ?string $email = null;
+
+    #[ORM\Column(length: 100, nullable: true)]
+    private ?string $nom = null;
+
+    #[ORM\Column(length: 100, nullable: true)]
+    private ?string $prenom = null;
 
     /**
      * @var list<string> The user roles
@@ -45,12 +41,6 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     #[ORM\Column]
     private ?string $password = null;
-
-    /**
-     * Nom de l'utilisateur (user story US5 : champ « Nom »).
-     */
-    #[ORM\Column(length: 100)]
-    private ?string $name = null;
 
     #[ORM\Column]
     private bool $isVerified = false;
@@ -77,9 +67,30 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
         return (string) $this->email;
     }
 
-    /**
-     * @return list<string>
-     */
+    public function getNom(): ?string
+    {
+        return $this->nom;
+    }
+
+    public function setNom(?string $nom): static
+    {
+        $this->nom = $nom;
+
+        return $this;
+    }
+
+    public function getPrenom(): ?string
+    {
+        return $this->prenom;
+    }
+
+    public function setPrenom(?string $prenom): static
+    {
+        $this->prenom = $prenom;
+
+        return $this;
+    }
+
     public function getRoles(): array
     {
         $roles = $this->roles;
@@ -88,9 +99,6 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
         return array_unique($roles);
     }
 
-    /**
-     * @param list<string> $roles
-     */
     public function setRoles(array $roles): static
     {
         $this->roles = $roles;
@@ -106,18 +114,6 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setPassword(string $password): static
     {
         $this->password = $password;
-
-        return $this;
-    }
-
-    public function getName(): ?string
-    {
-        return $this->name;
-    }
-
-    public function setName(string $name): static
-    {
-        $this->name = $name;
 
         return $this;
     }

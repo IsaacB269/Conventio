@@ -2,52 +2,50 @@
 
 namespace App\Entity;
 
-use App\Repository\ProfessorRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
-/**
- * Professeur : hérite de User (héritage JOINED, table professor).
- * Aucun attribut propre au modèle ; il est relié à plusieurs niveaux (choix multiple, US5).
- */
-#[ORM\Entity(repositoryClass: ProfessorRepository::class)]
+#[ORM\Entity]
 #[ORM\Table(name: 'professor')]
 class Professor extends User
 {
-    // id hérité de User (JOINED : la table professor partage la clé primaire de user)
-
     /**
-     * @var Collection<int, Level>
+     * @var Collection<int, ProfessorLevel>
      */
-    #[ORM\ManyToMany(targetEntity: Level::class, inversedBy: 'professors')]
-    private Collection $levels;
+    #[ORM\OneToMany(mappedBy: 'professor', targetEntity: ProfessorLevel::class, cascade: ['persist'], orphanRemoval: true)]
+    private Collection $professorLevels;
 
     public function __construct()
     {
-        $this->levels = new ArrayCollection();
+        $this->professorLevels = new ArrayCollection();
     }
 
     /**
-     * @return Collection<int, Level>
+     * @return Collection<int, ProfessorLevel>
      */
-    public function getLevels(): Collection
+    public function getProfessorLevels(): Collection
     {
-        return $this->levels;
+        return $this->professorLevels;
     }
 
-    public function addLevel(Level $level): static
+    public function addProfessorLevel(ProfessorLevel $professorLevel): static
     {
-        if (!$this->levels->contains($level)) {
-            $this->levels->add($level);
+        if (!$this->professorLevels->contains($professorLevel)) {
+            $this->professorLevels->add($professorLevel);
+            $professorLevel->setProfessor($this);
         }
 
         return $this;
     }
 
-    public function removeLevel(Level $level): static
+    public function removeProfessorLevel(ProfessorLevel $professorLevel): static
     {
-        $this->levels->removeElement($level);
+        if ($this->professorLevels->removeElement($professorLevel)) {
+            if ($professorLevel->getProfessor() === $this) {
+                $professorLevel->setProfessor(null);
+            }
+        }
 
         return $this;
     }

@@ -2,14 +2,17 @@
 
 namespace App\Entity;
 
-use App\Repository\ParametersRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * Paramètres globaux de l'application (entité isolée, sans relation).
- * Une seule ligne attendue en base (page de paramétrage admin, US1/US2).
+ * Paramètres globaux de l'application (ligner unique) : contacts
+ * proviseur / DDFPT et formats d'emails par défaut par audience.
+ *
+ * Les formats d'emails configurés par l'administrateur (US1) sont
+ * stockés dans EmailDomain ; les champs emailFormat* servent de
+ * valeurs par défaut tant que la table email_domain est vide.
  */
-#[ORM\Entity(repositoryClass: ParametersRepository::class)]
+#[ORM\Entity]
 class Parameters
 {
     #[ORM\Id]
@@ -17,31 +20,25 @@ class Parameters
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 100)]
+    #[ORM\Column(length: 100, nullable: true)]
     private ?string $provisorName = null;
 
-    #[ORM\Column(length: 180)]
+    #[ORM\Column(length: 180, nullable: true)]
     private ?string $provisorEmail = null;
 
-    #[ORM\Column(length: 100)]
+    #[ORM\Column(length: 100, nullable: true)]
     private ?string $ddfptName = null;
 
-    #[ORM\Column(length: 20)]
+    #[ORM\Column(length: 20, nullable: true)]
     private ?string $ddfptTel = null;
 
-    #[ORM\Column(length: 180)]
+    #[ORM\Column(length: 180, nullable: true)]
     private ?string $ddfptEmail = null;
 
-    /**
-     * Format d'email étudiant (ex. « @lycee-faure.fr »), paramétrable par l'admin (US1).
-     */
-    #[ORM\Column(length: 100)]
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $emailFormatStudent = null;
 
-    /**
-     * Format d'email professeur (ex. « @ac-grenoble.fr »), paramétrable par l'admin (US1).
-     */
-    #[ORM\Column(length: 100)]
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $emailFormatProf = null;
 
     public function getId(): ?int
@@ -54,7 +51,7 @@ class Parameters
         return $this->provisorName;
     }
 
-    public function setProvisorName(string $provisorName): static
+    public function setProvisorName(?string $provisorName): static
     {
         $this->provisorName = $provisorName;
 
@@ -66,7 +63,7 @@ class Parameters
         return $this->provisorEmail;
     }
 
-    public function setProvisorEmail(string $provisorEmail): static
+    public function setProvisorEmail(?string $provisorEmail): static
     {
         $this->provisorEmail = $provisorEmail;
 
@@ -78,7 +75,7 @@ class Parameters
         return $this->ddfptName;
     }
 
-    public function setDdfptName(string $ddfptName): static
+    public function setDdfptName(?string $ddfptName): static
     {
         $this->ddfptName = $ddfptName;
 
@@ -90,7 +87,7 @@ class Parameters
         return $this->ddfptTel;
     }
 
-    public function setDdfptTel(string $ddfptTel): static
+    public function setDdfptTel(?string $ddfptTel): static
     {
         $this->ddfptTel = $ddfptTel;
 
@@ -102,7 +99,7 @@ class Parameters
         return $this->ddfptEmail;
     }
 
-    public function setDdfptEmail(string $ddfptEmail): static
+    public function setDdfptEmail(?string $ddfptEmail): static
     {
         $this->ddfptEmail = $ddfptEmail;
 
@@ -114,7 +111,7 @@ class Parameters
         return $this->emailFormatStudent;
     }
 
-    public function setEmailFormatStudent(string $emailFormatStudent): static
+    public function setEmailFormatStudent(?string $emailFormatStudent): static
     {
         $this->emailFormatStudent = $emailFormatStudent;
 
@@ -126,7 +123,7 @@ class Parameters
         return $this->emailFormatProf;
     }
 
-    public function setEmailFormatProf(string $emailFormatProf): static
+    public function setEmailFormatProf(?string $emailFormatProf): static
     {
         $this->emailFormatProf = $emailFormatProf;
 

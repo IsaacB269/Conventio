@@ -2,14 +2,12 @@
 
 namespace App\Entity;
 
-use App\Repository\InternshipDateRepository;
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * Période de stage paramétrée pour un niveau (dates imposées par le lycée).
+ * Période de stage proposée pour un niveau donné.
  */
-#[ORM\Entity(repositoryClass: InternshipDateRepository::class)]
+#[ORM\Entity]
 class InternshipDate
 {
     #[ORM\Id]
@@ -17,10 +15,10 @@ class InternshipDate
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[ORM\Column(type: 'date_immutable')]
     private ?\DateTimeImmutable $startDate = null;
 
-    #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[ORM\Column(type: 'date_immutable')]
     private ?\DateTimeImmutable $endDate = null;
 
     #[ORM\ManyToOne(inversedBy: 'internshipDates')]

@@ -2,43 +2,29 @@
 
 namespace App\Entity;
 
-use App\Repository\StudentRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
-/**
- * Étudiant : hérite de User (héritage JOINED, table student).
- */
-#[ORM\Entity(repositoryClass: StudentRepository::class)]
+#[ORM\Entity]
 #[ORM\Table(name: 'student')]
 class Student extends User
 {
-    // id hérité de User (JOINED : la table student partage la clé primaire de user)
-
-    /**
-     * Email personnel de l'étudiant (renseigné lors de la complétion du profil, US5).
-     */
     #[ORM\Column(length: 180, nullable: true)]
     private ?string $personalEmail = null;
 
-    /**
-     * Niveau de l'étudiant (choix unique, US5).
-     * Nullable : renseigné après l'inscription, via la page « Profil » (US2/US5).
-     */
     #[ORM\ManyToOne(inversedBy: 'students')]
-    #[ORM\JoinColumn(nullable: true)]
     private ?Level $level = null;
 
     /**
-     * @var Collection<int, Contract>
+     * @var Collection<int, Contrat>
      */
-    #[ORM\OneToMany(mappedBy: 'student', targetEntity: Contract::class)]
-    private Collection $contracts;
+    #[ORM\OneToMany(mappedBy: 'student', targetEntity: Contrat::class)]
+    private Collection $contrats;
 
     public function __construct()
     {
-        $this->contracts = new ArrayCollection();
+        $this->contrats = new ArrayCollection();
     }
 
     public function getPersonalEmail(): ?string
@@ -66,28 +52,28 @@ class Student extends User
     }
 
     /**
-     * @return Collection<int, Contract>
+     * @return Collection<int, Contrat>
      */
-    public function getContracts(): Collection
+    public function getContrats(): Collection
     {
-        return $this->contracts;
+        return $this->contrats;
     }
 
-    public function addContract(Contract $contract): static
+    public function addContrat(Contrat $contrat): static
     {
-        if (!$this->contracts->contains($contract)) {
-            $this->contracts->add($contract);
-            $contract->setStudent($this);
+        if (!$this->contrats->contains($contrat)) {
+            $this->contrats->add($contrat);
+            $contrat->setStudent($this);
         }
 
         return $this;
     }
 
-    public function removeContract(Contract $contract): static
+    public function removeContrat(Contrat $contrat): static
     {
-        if ($this->contracts->removeElement($contract)) {
-            if ($contract->getStudent() === $this) {
-                $contract->setStudent(null);
+        if ($this->contrats->removeElement($contrat)) {
+            if ($contrat->getStudent() === $this) {
+                $contrat->setStudent(null);
             }
         }
 

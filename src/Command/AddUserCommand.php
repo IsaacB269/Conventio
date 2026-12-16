@@ -2,8 +2,8 @@
 
 namespace App\Command;
 
+use App\Entity\Professor;
 use App\Entity\Student;
-use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -40,6 +40,7 @@ class AddUserCommand extends Command
             ->addArgument('email', InputArgument::REQUIRED, 'Email')
             ->addArgument('password', InputArgument::REQUIRED, 'Password')
             ->addOption('role', null,  InputOption::VALUE_OPTIONAL | InputOption::VALUE_IS_ARRAY, 'Option description', [])
+            ->addOption('type', null, InputOption::VALUE_OPTIONAL, 'Type de compte : student ou professor', 'professor')
         ;
     }
 
@@ -59,7 +60,10 @@ class AddUserCommand extends Command
 
         if ($password && strlen($password) >= 6) {
             $io->note(sprintf('With password: %s', $password));
-            $user = new Student(); // User est abstraite (héritage JOINED) : on crée un étudiant par défaut
+            $user = match ($input->getOption('type')) {
+                'student' => new Student(),
+                default => new Professor(),
+            };
             $violations = $this->validator->validate($email, [
                 new Email(),
             ]);

@@ -2,12 +2,15 @@
 
 namespace App\Entity;
 
-use App\Repository\OrganisationRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: OrganisationRepository::class)]
+/**
+ * Entreprise accueillant le stage : siège, siret, responsable
+ * et assurance.
+ */
+#[ORM\Entity]
 class Organisation
 {
     #[ORM\Id]
@@ -15,7 +18,7 @@ class Organisation
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 150)]
+    #[ORM\Column(length: 180)]
     private ?string $name = null;
 
     #[ORM\Column(length: 255, nullable: true)]
@@ -33,12 +36,9 @@ class Organisation
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $website = null;
 
-    #[ORM\Column(length: 14, unique: true, nullable: true)]
+    #[ORM\Column(length: 14, nullable: true)]
     private ?string $siret = null;
 
-    /**
-     * Responsable (signataire côté entreprise).
-     */
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $respName = null;
 
@@ -51,31 +51,21 @@ class Organisation
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $respPhone = null;
 
-    /**
-     * Assurance responsabilité civile de l'entreprise.
-     */
-    #[ORM\Column(length: 150, nullable: true)]
+    #[ORM\Column(length: 180, nullable: true)]
     private ?string $insuranceName = null;
 
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $insuranceContract = null;
 
     /**
-     * @var Collection<int, Tutor>
+     * @var Collection<int, Contrat>
      */
-    #[ORM\OneToMany(mappedBy: 'organisation', targetEntity: Tutor::class)]
-    private Collection $tutors;
-
-    /**
-     * @var Collection<int, Contract>
-     */
-    #[ORM\OneToMany(mappedBy: 'organisation', targetEntity: Contract::class)]
-    private Collection $contracts;
+    #[ORM\OneToMany(mappedBy: 'organisation', targetEntity: Contrat::class)]
+    private Collection $contrats;
 
     public function __construct()
     {
-        $this->tutors = new ArrayCollection();
-        $this->contracts = new ArrayCollection();
+        $this->contrats = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -240,57 +230,28 @@ class Organisation
     }
 
     /**
-     * @return Collection<int, Tutor>
+     * @return Collection<int, Contrat>
      */
-    public function getTutors(): Collection
+    public function getContrats(): Collection
     {
-        return $this->tutors;
+        return $this->contrats;
     }
 
-    public function addTutor(Tutor $tutor): static
+    public function addContrat(Contrat $contrat): static
     {
-        if (!$this->tutors->contains($tutor)) {
-            $this->tutors->add($tutor);
-            $tutor->setOrganisation($this);
+        if (!$this->contrats->contains($contrat)) {
+            $this->contrats->add($contrat);
+            $contrat->setOrganisation($this);
         }
 
         return $this;
     }
 
-    public function removeTutor(Tutor $tutor): static
+    public function removeContrat(Contrat $contrat): static
     {
-        if ($this->tutors->removeElement($tutor)) {
-            if ($tutor->getOrganisation() === $this) {
-                $tutor->setOrganisation(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Contract>
-     */
-    public function getContracts(): Collection
-    {
-        return $this->contracts;
-    }
-
-    public function addContract(Contract $contract): static
-    {
-        if (!$this->contracts->contains($contract)) {
-            $this->contracts->add($contract);
-            $contract->setOrganisation($this);
-        }
-
-        return $this;
-    }
-
-    public function removeContract(Contract $contract): static
-    {
-        if ($this->contracts->removeElement($contract)) {
-            if ($contract->getOrganisation() === $this) {
-                $contract->setOrganisation(null);
+        if ($this->contrats->removeElement($contrat)) {
+            if ($contrat->getOrganisation() === $this) {
+                $contrat->setOrganisation(null);
             }
         }
 

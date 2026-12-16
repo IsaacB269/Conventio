@@ -8,21 +8,25 @@
 
         <div class="card-body p-7 sm:p-8">
             <h1 class="font-display text-3xl font-bold text-palm-950">Nouveau mot de passe</h1>
-            <p class="mt-1.5 text-sm text-sable-600">Choisissez un mot de passe solide et unique.</p>
+            <p class="mt-1.5 text-sm text-sable-600">
+                Choisissez un nouveau mot de passe pour votre compte.
+            </p>
 
-            <form method="post" class="mt-6 space-y-5">
-                <div>
-                    <label class="form-label" for="reset_password_form_plainPassword">Mot de passe</label>
-                    {{ form_widget(resetForm.plainPassword, {
-                        attr: { class: 'form-control', autocomplete: 'new-password', placeholder: 'Au moins 6 caractères' }
-                    }) }}
-                    {{ form_errors(resetForm.plainPassword) }}
-                </div>
+            {{ form_start(resetForm, { attr: { class: 'mt-6 space-y-5' } }) }}
+            <div>
+                {{ form_label(resetForm.plainPassword.first, null, { label_attr: { class: 'form-label' } }) }}
+                {{ form_widget(resetForm.plainPassword.first, { attr: { class: 'form-control' } }) }}
+                {{ form_errors(resetForm.plainPassword.first, { attr: { class: 'form-error' } }) }}
+            </div>
 
-                <button type="submit" class="btn-primary btn-lg w-full">
-                    Réinitialiser le mot de passe
-                </button>
-            </form>
+            <div>
+                {{ form_label(resetForm.plainPassword.second, null, { label_attr: { class: 'form-label' } }) }}
+                {{ form_widget(resetForm.plainPassword.second, { attr: { class: 'form-control' } }) }}
+                {{ form_errors(resetForm.plainPassword.second, { attr: { class: 'form-error' } }) }}
+            </div>
+
+            <button type="submit" class="btn-primary btn-lg w-full">Réinitialiser le mot de passe</button>
+            {{ form_end(resetForm) }}
         </div>
     </div>
 {% endblock %}

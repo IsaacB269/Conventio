@@ -50,6 +50,9 @@
             "bin/phpunit"
         ]
     },
+    "sensiolabs/gotenberg-bundle": {
+        "version": "v1.4.0"
+    },
     "symfony/asset-mapper": {
         "version": "7.3",
         "recipe": {

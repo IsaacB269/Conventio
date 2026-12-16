@@ -6,6 +6,7 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
 class ResetPasswordRequestFormType extends AbstractType
@@ -14,11 +15,14 @@ class ResetPasswordRequestFormType extends AbstractType
     {
         $builder
             ->add('email', EmailType::class, [
-                'attr' => ['autocomplete' => 'email'],
+                'label' => 'Adresse e-mail',
+                'attr' => [
+                    'autocomplete' => 'email',
+                    'placeholder' => 'email@exemple.fr',
+                ],
                 'constraints' => [
-                    new NotBlank(
-                        message: 'Please enter your email',
-                    ),
+                    new NotBlank(['message' => 'Veuillez saisir votre adresse e-mail.']),
+                    new Email(['message' => 'L\'adresse e-mail saisie n\'est pas valide.']),
                 ],
             ])
         ;

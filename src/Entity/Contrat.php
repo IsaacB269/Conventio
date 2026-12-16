@@ -2,73 +2,68 @@
 
 namespace App\Entity;
 
-use App\Repository\ContractRepository;
+use App\Repository\ContratRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: ContractRepository::class)]
-class Contract
+/**
+ * Convention de stage : un ContratDate n'a pas de sens sans son
+ * Contrat (composition, orphanRemoval) ; le tuteur et
+ * l'organisation sont facultatifs le temps de la rédaction.
+ */
+#[ORM\Entity(repositoryClass: ContratRepository::class)]
+class Contrat
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
-    /**
-     * Statut de la convention (entier : brouillon, en attente, signé, ...).
-     */
-    #[ORM\Column]
-    private ?int $status = null;
+    #[ORM\ManyToOne(inversedBy: 'contrats')]
+    private ?Student $student = null;
+
+    #[ORM\ManyToOne(inversedBy: 'contrats')]
+    private ?Tutor $tutor = null;
+
+    #[ORM\ManyToOne(inversedBy: 'contrats')]
+    private ?Organisation $organisation = null;
+
+    #[ORM\Column(options: ['default' => 0])]
+    private ?int $status = 0;
 
     #[ORM\Column]
-    private ?bool $deplacement = null;
+    private ?bool $deplacement = false;
 
     #[ORM\Column]
-    private ?bool $transportFeeTaken = null;
+    private ?bool $transportFeeTaken = false;
 
     #[ORM\Column]
-    private ?bool $lunchTaken = null;
+    private ?bool $lunchTaken = false;
 
     #[ORM\Column]
-    private ?bool $hostTaken = null;
+    private ?bool $hostTaken = false;
 
     #[ORM\Column]
-    private ?bool $bonus = null;
+    private ?bool $bonus = false;
 
-    /**
-     * Horaires de travail (donnée structurée, ex. {"lundi": ["08:00","17:00"], ...}).
-     */
-    #[ORM\Column(type: Types::JSON)]
+    #[ORM\Column(type: 'json', nullable: true)]
     private ?array $workHours = null;
 
-    /**
-     * Activités prévues pendant le stage.
-     */
-    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[ORM\Column(type: 'text', nullable: true)]
     private ?string $plannedActivities = null;
 
-    /**
-     * Token de partage de la convention (lien de signature/consultation externe).
-     */
-    #[ORM\Column(length: 64, unique: true, nullable: true)]
+    #[ORM\Column(length: 64, nullable: true, unique: true)]
     private ?string $sharingToken = null;
 
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $tokenExpDate = null;
 
-    /**
-     * Chemin du PDF non signé.
-     */
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $pdfUnsigned = null;
-
-    /**
-     * Chemin du PDF signé.
-     */
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $pdfSigned = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $pdfUnsigned = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $addressInternship = null;
@@ -82,32 +77,56 @@ class Contract
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $countryInternship = null;
 
-    #[ORM\ManyToOne(inversedBy: 'contracts')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Student $student = null;
-
     /**
-     * @var Collection<int, ContractDate>
+     * @var Collection<int, ContratDates>
      */
-    #[ORM\OneToMany(mappedBy: 'contract', targetEntity: ContractDate::class, orphanRemoval: true)]
-    private Collection $contractDates;
-
-    #[ORM\ManyToOne(inversedBy: 'contracts')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Tutor $tutor = null;
-
-    #[ORM\ManyToOne(inversedBy: 'contracts')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Organisation $organisation = null;
+    #[ORM\OneToMany(mappedBy: 'contrat', targetEntity: ContratDates::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    private Collection $contratDates;
 
     public function __construct()
     {
-        $this->contractDates = new ArrayCollection();
+        $this->contratDates = new ArrayCollection();
     }
 
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getStudent(): ?Student
+    {
+        return $this->student;
+    }
+
+    public function setStudent(?Student $student): static
+    {
+        $this->student = $student;
+
+        return $this;
+    }
+
+    public function getTutor(): ?Tutor
+    {
+        return $this->tutor;
+    }
+
+    public function setTutor(?Tutor $tutor): static
+    {
+        $this->tutor = $tutor;
+
+        return $this;
+    }
+
+    public function getOrganisation(): ?Organisation
+    {
+        return $this->organisation;
+    }
+
+    public function setOrganisation(?Organisation $organisation): static
+    {
+        $this->organisation = $organisation;
+
+        return $this;
     }
 
     public function getStatus(): ?int
@@ -230,18 +249,6 @@ class Contract
         return $this;
     }
 
-    public function getPdfUnsigned(): ?string
-    {
-        return $this->pdfUnsigned;
-    }
-
-    public function setPdfUnsigned(?string $pdfUnsigned): static
-    {
-        $this->pdfUnsigned = $pdfUnsigned;
-
-        return $this;
-    }
-
     public function getPdfSigned(): ?string
     {
         return $this->pdfSigned;
@@ -250,6 +257,18 @@ class Contract
     public function setPdfSigned(?string $pdfSigned): static
     {
         $this->pdfSigned = $pdfSigned;
+
+        return $this;
+    }
+
+    public function getPdfUnsigned(): ?string
+    {
+        return $this->pdfUnsigned;
+    }
+
+    public function setPdfUnsigned(?string $pdfUnsigned): static
+    {
+        $this->pdfUnsigned = $pdfUnsigned;
 
         return $this;
     }
@@ -302,67 +321,31 @@ class Contract
         return $this;
     }
 
-    public function getStudent(): ?Student
-    {
-        return $this->student;
-    }
-
-    public function setStudent(?Student $student): static
-    {
-        $this->student = $student;
-
-        return $this;
-    }
-
     /**
-     * @return Collection<int, ContractDate>
+     * @return Collection<int, ContratDates>
      */
-    public function getContractDates(): Collection
+    public function getContratDates(): Collection
     {
-        return $this->contractDates;
+        return $this->contratDates;
     }
 
-    public function addContractDate(ContractDate $contractDate): static
+    public function addContratDate(ContratDates $contratDate): static
     {
-        if (!$this->contractDates->contains($contractDate)) {
-            $this->contractDates->add($contractDate);
-            $contractDate->setContract($this);
+        if (!$this->contratDates->contains($contratDate)) {
+            $this->contratDates->add($contratDate);
+            $contratDate->setContrat($this);
         }
 
         return $this;
     }
 
-    public function removeContractDate(ContractDate $contractDate): static
+    public function removeContratDate(ContratDates $contratDate): static
     {
-        if ($this->contractDates->removeElement($contractDate)) {
-            if ($contractDate->getContract() === $this) {
-                $contractDate->setContract(null);
+        if ($this->contratDates->removeElement($contratDate)) {
+            if ($contratDate->getContrat() === $this) {
+                $contratDate->setContrat(null);
             }
         }
-
-        return $this;
-    }
-
-    public function getTutor(): ?Tutor
-    {
-        return $this->tutor;
-    }
-
-    public function setTutor(?Tutor $tutor): static
-    {
-        $this->tutor = $tutor;
-
-        return $this;
-    }
-
-    public function getOrganisation(): ?Organisation
-    {
-        return $this->organisation;
-    }
-
-    public function setOrganisation(?Organisation $organisation): static
-    {
-        $this->organisation = $organisation;
 
         return $this;
     }

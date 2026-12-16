@@ -2,12 +2,12 @@
 
 namespace App\Entity;
 
-use App\Repository\LevelRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: LevelRepository::class)]
+#[ORM\Entity]
+#[ORM\UniqueConstraint(name: 'UNIQ_LEVEL_CODE', fields: ['levelCode'])]
 class Level
 {
     #[ORM\Id]
@@ -15,15 +15,9 @@ class Level
     #[ORM\Column]
     private ?int $id = null;
 
-    /**
-     * Code du niveau (ex. « BTS-SIO-1 »).
-     */
-    #[ORM\Column(length: 50, unique: true)]
+    #[ORM\Column(length: 20)]
     private ?string $levelCode = null;
 
-    /**
-     * Nom lisible du niveau (ex. « Première année BTS SIO »).
-     */
     #[ORM\Column(length: 100)]
     private ?string $levelName = null;
 
@@ -34,10 +28,10 @@ class Level
     private Collection $students;
 
     /**
-     * @var Collection<int, Professor>
+     * @var Collection<int, ProfessorLevel>
      */
-    #[ORM\ManyToMany(mappedBy: 'levels', targetEntity: Professor::class)]
-    private Collection $professors;
+    #[ORM\OneToMany(mappedBy: 'level', targetEntity: ProfessorLevel::class)]
+    private Collection $professorLevels;
 
     /**
      * @var Collection<int, InternshipDate>
@@ -48,7 +42,7 @@ class Level
     public function __construct()
     {
         $this->students = new ArrayCollection();
-        $this->professors = new ArrayCollection();
+        $this->professorLevels = new ArrayCollection();
         $this->internshipDates = new ArrayCollection();
     }
 
@@ -111,27 +105,29 @@ class Level
     }
 
     /**
-     * @return Collection<int, Professor>
+     * @return Collection<int, ProfessorLevel>
      */
-    public function getProfessors(): Collection
+    public function getProfessorLevels(): Collection
     {
-        return $this->professors;
+        return $this->professorLevels;
     }
 
-    public function addProfessor(Professor $professor): static
+    public function addProfessorLevel(ProfessorLevel $professorLevel): static
     {
-        if (!$this->professors->contains($professor)) {
-            $this->professors->add($professor);
-            $professor->addLevel($this);
+        if (!$this->professorLevels->contains($professorLevel)) {
+            $this->professorLevels->add($professorLevel);
+            $professorLevel->setLevel($this);
         }
 
         return $this;
     }
 
-    public function removeProfessor(Professor $professor): static
+    public function removeProfessorLevel(ProfessorLevel $professorLevel): static
     {
-        if ($this->professors->removeElement($professor)) {
-            $professor->removeLevel($this);
+        if ($this->professorLevels->removeElement($professorLevel)) {
+            if ($professorLevel->getLevel() === $this) {
+                $professorLevel->setLevel(null);
+            }
         }
 
         return $this;

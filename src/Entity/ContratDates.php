@@ -2,30 +2,26 @@
 
 namespace App\Entity;
 
-use App\Repository\ContractDateRepository;
-use Doctrine\DBAL\Types\Types;
+use App\Repository\ContratDatesRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-/**
- * Période (ou date) de stage rattachée à une convention.
- */
-#[ORM\Entity(repositoryClass: ContractDateRepository::class)]
-class ContractDate
+#[ORM\Entity(repositoryClass: ContratDatesRepository::class)]
+class ContratDates
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[ORM\Column(type: 'date_immutable', nullable: true)]
     private ?\DateTimeImmutable $startDate = null;
 
-    #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[ORM\Column(type: 'date_immutable', nullable: true)]
     private ?\DateTimeImmutable $endDate = null;
 
-    #[ORM\ManyToOne(inversedBy: 'contractDates')]
+    #[ORM\ManyToOne(inversedBy: 'contratDates')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Contract $contract = null;
+    private ?Contrat $contrat = null;
 
     public function getId(): ?int
     {
@@ -37,7 +33,7 @@ class ContractDate
         return $this->startDate;
     }
 
-    public function setStartDate(\DateTimeImmutable $startDate): static
+    public function setStartDate(?\DateTimeImmutable $startDate): static
     {
         $this->startDate = $startDate;
 
@@ -49,21 +45,21 @@ class ContractDate
         return $this->endDate;
     }
 
-    public function setEndDate(\DateTimeImmutable $endDate): static
+    public function setEndDate(?\DateTimeImmutable $endDate): static
     {
         $this->endDate = $endDate;
 
         return $this;
     }
 
-    public function getContract(): ?Contract
+    public function getContrat(): ?Contrat
     {
-        return $this->contract;
+        return $this->contrat;
     }
 
-    public function setContract(?Contract $contract): static
+    public function setContrat(?Contrat $contrat): static
     {
-        $this->contract = $contract;
+        $this->contrat = $contrat;
 
         return $this;
     }

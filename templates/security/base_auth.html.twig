@@ -1,49 +1,7 @@
-{# templates/security/base_auth.html.twig — squelette commun des pages d'authentification #}
 {% extends 'base.html.twig' %}
 
 {% block body %}
-    {% block body_section %}
-        <div class="grid lg:grid-cols-2 gap-8 items-center lg:min-h-[70vh]">
-
-        {# Panneau visuel : l'archipel #}
-        <div class="hidden lg:flex flex-col justify-between overflow-hidden rounded-card bg-gradient-to-br from-palm-800 via-palm-900 to-lagon-950 text-white shadow-lift ring-1 ring-palm-900/40 p-10 min-h-[32rem] relative">
-            <svg class="absolute -top-16 -right-16 size-72 text-soleil-400/15" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
-                <path d="M62 22a30 30 0 1 0 0 56 24 24 0 1 1 0 -56z"/>
-            </svg>
-            <svg class="absolute bottom-10 -left-10 size-40 text-lagon-400/20 rotate-12" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
-                <path d="M62 22a30 30 0 1 0 0 56 24 24 0 1 1 0 -56z"/>
-            </svg>
-
-            <div class="flag-stripe h-1 w-28 rounded-full" aria-hidden="true"></div>
-
-            <div class="relative">
-                <p class="text-xs font-semibold uppercase tracking-[0.25em] text-soleil-400 mb-3">
-                    Conventio
-                </p>
-                <h2 class="font-display text-4xl leading-tight font-bold">
-                    Vos conventions de stage, sans papier.
-                </h2>
-                <p class="mt-4 text-sable-200/90 leading-relaxed max-w-sm">
-                    Élèves, professeurs et entreprises : déposez, suivez et signez
-                    les conventions de stage du lycée en ligne, en toute sécurité.
-                </p>
-            </div>
-
-            <div class="relative flex items-center gap-4 text-xs text-sable-300/80">
-                <span class="flex -space-x-2" aria-hidden="true">
-                    <span class="size-2.5 rounded-full bg-soleil-500"></span>
-                    <span class="size-2.5 rounded-full bg-white"></span>
-                    <span class="size-2.5 rounded-full bg-corail-500"></span>
-                    <span class="size-2.5 rounded-full bg-lagon-500"></span>
-                </span>
-                <span>Ngazidja · Mwali · Nzwani · Maore</span>
-            </div>
-        </div>
-
-        {# Formulaire #}
-        <div class="w-full max-w-md mx-auto lg:mx-0 lg:justify-self-end">
-            {% block auth_content %}{% endblock %}
-        </div>
+    <div class="mx-auto w-full max-w-md py-6 sm:py-10">
+        {% block auth_content %}{% endblock %}
     </div>
-    {% endblock %}
 {% endblock %}
