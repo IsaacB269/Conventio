@@ -28,10 +28,6 @@ services:
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
 
-    # Alias for SchebTwoFactorBundle services to enable autowiring
-    Scheb\TwoFactorBundle\Security\TwoFactor\Provider\TwoFactorProviderRegistry: '@scheb_two_factor.provider_registry'
-    Scheb\TwoFactorBundle\Security\TwoFactor\TwoFactorFirewallContext: '@scheb_two_factor.firewall_context'
-
     # Alias for Symfony security services
     Symfony\Component\Security\Http\Logout\LogoutUrlGenerator: '@security.logout_url_generator'
 
